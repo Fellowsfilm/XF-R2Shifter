@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+  <template type="admin" title="vb_r2shifter_convert" version_id="1000900" version_string="1.0.9"><![CDATA[<xf:title>[VersoBit] R2 Shifter</xf:title>
+
+<xf:if is="$queueResult">
+	<div class="blockMessage blockMessage--success blockMessage--iconic">
+		Queued automated {$queueResult.direction_label} move for {$queueResult.content_type_label}.
+		Each job will process up to {{ number($queueResult.batch_limit) }} rows per run with a {{ number($queueResult.delay) }} second delay between runs.
+	</div>
+</xf:if>
+
+<xf:if is="$integrityQueueResult">
+	<div class="blockMessage blockMessage--success blockMessage--iconic">
+		Queued CDN integrity check #{{ number($integrityQueueResult.run_id) }}.
+		It will check up to {{ number($integrityQueueResult.batch_limit) }} rows per job run with a {{ number($integrityQueueResult.max_runtime) }} second runtime cap.
+	</div>
+</xf:if>
+
+<xf:if is="$integrityClearResult">
+	<div class="blockMessage blockMessage--success blockMessage--iconic">
+		Cleared {{ number($integrityClearResult.deleted) }} resolved integrity issue records.
+	</div>
+</xf:if>
+
+<div class="block">
+	<div class="block-container">
+		<h2 class="block-header">Automated moves</h2>
+		<div class="block-body">
+			<xf:inforow>
+				Use these for production migration. Work is queued as background XenForo jobs, advances with an attachment ID cursor, and is rate limited between runs.
+			</xf:inforow>
+			<xf:form action="{{ link('vb-r2-shifter/enqueue') }}">
+				<xf:hiddenval name="direction" value="to_public" />
+				<xf:hiddenval name="content_type" value="all" />
+				<xf:hiddenval name="batch_limit" value="25" />
+				<xf:hiddenval name="delay" value="30" />
+				<xf:submitrow submit="Start public CDN migration" rowtype="simple" />
+			</xf:form>
+			<xf:form action="{{ link('vb-r2-shifter/enqueue') }}">
+				<xf:hiddenval name="direction" value="to_internal" />
+				<xf:hiddenval name="content_type" value="all" />
+				<xf:hiddenval name="batch_limit" value="25" />
+				<xf:hiddenval name="delay" value="30" />
+				<xf:submitrow submit="Start private restore sweep" rowtype="simple" />
+			</xf:form>
+		</div>
+	</div>
+</div>
+
+<xf:if is="$activeJobs">
+	<div class="block">
+		<div class="block-container">
+			<h2 class="block-header">Active automated jobs</h2>
+			<div class="block-body">
+				<xf:foreach loop="$activeJobs" value="$job">
+					<div class="block-row">
+						<strong>{$job.direction_label}: {$job.content_type_label}</strong>
+						<br />
+						Last data ID: {{ number($job.last_data_id) }}
+						&middot; Processed: {{ number($job.processed) }}
+						&middot; Handled: {{ number($job.handled) }}
+						&middot; Skipped: {{ number($job.skipped) }}
+						&middot; Errors: {{ number($job.errors) }}
+						<br />
+						Batch: {{ number($job.batch_limit) }}
+						&middot; Delay: {{ number($job.delay) }} seconds
+						<xf:if is="$job.last_message">
+							<br /><small>{$job.last_message}</small>
+						</xf:if>
+						<xf:form action="{{ link('vb-r2-shifter/cancel') }}" class="u-inputSpacer">
+							<xf:hiddenval name="unique_key" value="{$job.unique_key}" />
+							<xf:submitrow submit="Cancel this job" rowtype="simple" />
+						</xf:form>
+					</div>
+				</xf:foreach>
+			</div>
+		</div>
+	</div>
+</xf:if>
+
+<xf:if is="$activeIntegrityJobs">
+	<div class="block">
+		<div class="block-container">
+			<h2 class="block-header">Active CDN integrity jobs</h2>
+			<div class="block-body">
+				<xf:foreach loop="$activeIntegrityJobs" value="$job">
+					<div class="block-row">
+						<strong>Integrity check #{{ number($job.run_id) }}</strong>
+						<br />
+						Filter: {$job.content_filter}
+						&middot; Last data ID: {{ number($job.last_data_id) }}
+						&middot; Checked: {{ number($job.checked_count) }}
+						&middot; Missing: {{ number($job.missing_count) }}
+						&middot; Transient: {{ number($job.transient_error_count) }}
+						<br />
+						Batch: {{ number($job.batch_limit) }}
+						&middot; Runtime cap: {{ number($job.max_runtime) }} seconds
+						<xf:if is="$job.retry_failed_only">
+							&middot; Retry failed only
+						</xf:if>
+						<xf:if is="$job.last_message">
+							<br /><small>{$job.last_message}</small>
+						</xf:if>
+						<xf:form action="{{ link('vb-r2-shifter/cancel') }}" class="u-inputSpacer">
+							<xf:hiddenval name="unique_key" value="{$job.unique_key}" />
+							<xf:submitrow submit="Cancel this integrity job" rowtype="simple" />
+						</xf:form>
+					</div>
+				</xf:foreach>
+			</div>
+		</div>
+	</div>
+</xf:if>
+
+<div class="block">
+	<div class="block-container">
+		<h2 class="block-header">CDN integrity checks</h2>
+		<div class="block-body">
+			<xf:if is="$integritySummary.last_run">
+				<xf:formrow label="Last run">
+					#{{ number($integritySummary.last_run.run_id) }}
+					&middot; {$integritySummary.last_run.status}
+					&middot; Started {{ date($integritySummary.last_run.start_date) }}
+					<xf:if is="$integritySummary.last_run.end_date">
+						&middot; Ended {{ date($integritySummary.last_run.end_date) }}
+					</xf:if>
+					<br />
+					Checked: {{ number($integritySummary.last_run.checked_count) }}
+					&middot; OK: {{ number($integritySummary.last_run.ok_count) }}
+					&middot; Missing: {{ number($integritySummary.last_run.missing_count) }}
+					&middot; Denied: {{ number($integritySummary.last_run.denied_count) }}
+					&middot; Transient: {{ number($integritySummary.last_run.transient_error_count) }}
+					&middot; Unknown: {{ number($integritySummary.last_run.unknown_count) }}
+				</xf:formrow>
+			<xf:else />
+				<xf:inforow>No CDN integrity check has been run yet.</xf:inforow>
+			</xf:if>
+			<xf:formrow label="Unresolved issues">
+				Total: {{ number($integritySummary.unresolved_count) }}
+				&middot; Missing: {{ number($integritySummary.missing_count) }}
+				&middot; Denied: {{ number($integritySummary.denied_count) }}
+				&middot; Transient: {{ number($integritySummary.transient_error_count) }}
+				&middot; Unknown: {{ number($integritySummary.unknown_count) }}
+			</xf:formrow>
+			<xf:form action="{{ link('vb-r2-shifter/integrity-enqueue') }}">
+				<xf:selectrow name="content_filter" value="all" label="Content filter">
+					<xf:option value="all">All public CDN assets</xf:option>
+					<xf:option value="attachments">Forum/resource/profile attachments</xf:option>
+					<xf:option value="media">XFMG media</xf:option>
+				</xf:selectrow>
+				<xf:numberboxrow name="batch_limit" value="100" min="1" max="500"
+					label="Rows per job run"
+					explain="Keep this modest. The job checks CDN URLs only and does not block normal page rendering." />
+				<xf:numberboxrow name="max_runtime" value="20" min="1" max="60"
+					label="Max runtime per job run"
+					explain="Short runs keep the integrity check from competing with normal traffic." />
+				<xf:checkboxrow>
+					<xf:option name="retry_failed_only" value="1"
+						label="Retry unresolved failed items only" />
+				</xf:checkboxrow>
+				<xf:submitrow submit="Start CDN integrity check" rowtype="simple" />
+			</xf:form>
+			<xf:form action="{{ link('vb-r2-shifter/integrity-clear-resolved') }}">
+				<xf:submitrow submit="Clear resolved issues" rowtype="simple" />
+			</xf:form>
+		</div>
+	</div>
+</div>
+
+<xf:if is="$integrityIssues">
+	<div class="block">
+		<div class="block-container">
+			<h2 class="block-header">Unresolved CDN integrity issues</h2>
+			<div class="block-body">
+				<xf:foreach loop="$integrityIssues" value="$issue">
+					<div class="block-row">
+						<strong>#{{ number($issue.data_id) }} {$issue.filename}</strong>
+						<br />
+						Status: {$issue.status}
+						&middot; HTTP: {{ number($issue.http_status) }}
+						&middot; Types: {$issue.content_types}
+						&middot; Checks: {{ number($issue.check_count) }}
+						<br />
+						First seen: {{ date($issue.first_seen_date) }}
+						&middot; Last checked: {{ date($issue.last_checked_date) }}
+						<xf:if is="$issue.error_message">
+							<br /><small>{$issue.error_message}</small>
+						</xf:if>
+						<xf:if is="$issue.cdn_url">
+							<br /><a href="{$issue.cdn_url}" target="_blank" rel="noopener">{$issue.cdn_url}</a>
+						</xf:if>
+					</div>
+				</xf:foreach>
+			</div>
+		</div>
+	</div>
+</xf:if>
+
+<xf:if is="$result">
+	<xf:if is="$result.errors">
+		<div class="blockMessage blockMessage--error blockMessage--iconic">
+			Checked {{ number($result.requested) }} rows; {{ number($result.converted) }} handled, {{ number($result.skipped) }} skipped, {{ number($result.errors) }} errors.
+		</div>
+	<xf:elseif is="$result.dry_run" />
+		<div class="blockMessage blockMessage--important blockMessage--iconic">
+			Dry run complete. Checked {{ number($result.requested) }} rows; {{ number($result.converted) }} would be handled, {{ number($result.skipped) }} skipped.
+		</div>
+	<xf:else />
+		<div class="blockMessage blockMessage--success blockMessage--iconic">
+			Batch complete. Checked {{ number($result.requested) }} rows; {{ number($result.converted) }} handled, {{ number($result.skipped) }} skipped.
+		</div>
+	</xf:if>
+</xf:if>
+
+<div class="block">
+	<div class="block-container">
+		<h2 class="block-header">Current conversion status</h2>
+		<div class="block-body">
+			<xf:formrow label="Forum post image candidates"
+				explain="Inline-safe post image attachments still stored on the default internal attachment path. Private or non-guest-viewable attachments are checked again during conversion and skipped.">
+				{{ number($stats.post.candidate_count) }}
+			</xf:formrow>
+				<xf:formrow label="Converted forum post images"
+					explain="Attachment data rows already shifted to data://pub-data/attachments.">
+					{{ number($stats.post.converted_count) }}
+				</xf:formrow>
+				<xf:formrow label="Resource content image candidates"
+					explain="Inline-safe XFRM resource description/update image attachments still stored on the default internal attachment path. Download ZIP/version files are not touched.">
+					{{ number($stats.resource_update.candidate_count) }}
+				</xf:formrow>
+				<xf:formrow label="Converted resource content images"
+					explain="Resource body/update image attachment rows already shifted to data://pub-data/attachments.">
+					{{ number($stats.resource_update.converted_count) }}
+				</xf:formrow>
+				<xf:formrow label="Profile post image candidates"
+					explain="Inline-safe profile post and profile post comment image attachments still stored on the default internal attachment path. Profile privacy is checked again during conversion and restore.">
+					{{ number($stats.profile_post.candidate_count) }}
+				</xf:formrow>
+				<xf:formrow label="Converted profile post images"
+					explain="Profile post image attachment rows already shifted to data://pub-data/attachments.">
+					{{ number($stats.profile_post.converted_count) }}
+				</xf:formrow>
+				<xf:formrow label="Media image candidates"
+					explain="Inline-safe XFMG image attachments still stored on the default internal attachment path. Private media is checked again during conversion and skipped.">
+					{{ number($stats.xfmg_media.candidate_count) }}
+			</xf:formrow>
+			<xf:formrow label="Converted media images"
+				explain="Attachment data rows already shifted to data://pub-data/media.">
+				{{ number($stats.xfmg_media.converted_count) }}
+			</xf:formrow>
+		</div>
+	</div>
+</div>
+
+<xf:form action="{{ link('vb-r2-shifter/enqueue') }}" class="block">
+	<div class="block-container">
+		<h2 class="block-header">Advanced automated move</h2>
+		<div class="block-body">
+				<xf:inforow>
+					This handles only image attachments for supported public surfaces: forum posts, XFRM resource content, profile posts, and XFMG media. Resource download ZIP/version files are not touched. Existing queued jobs for the same action/content type are replaced.
+				</xf:inforow>
+			<xf:selectrow name="direction" value="to_public"
+				label="Action">
+				<xf:option value="to_public">Move guest-viewable internal images to public CDN</xf:option>
+				<xf:option value="to_internal">Move no-longer-guest-viewable CDN images back internal</xf:option>
+			</xf:selectrow>
+				<xf:selectrow name="content_type" value="post"
+					label="Content type">
+					<xf:option value="all">All supported image surfaces</xf:option>
+					<xf:option value="post">Forum post image attachments</xf:option>
+					<xf:option value="resource_update">Resource content image attachments</xf:option>
+					<xf:option value="profile_post">Profile post image attachments</xf:option>
+					<xf:option value="xfmg_media">XFMG media images</xf:option>
+				</xf:selectrow>
+			<xf:numberboxrow name="batch_limit" value="25" min="1" max="100"
+				label="Rows per job run"
+				explain="Keep this modest. Each handled row copies one object, updates the attachment file path, and removes the old object." />
+			<xf:numberboxrow name="delay" value="30" min="0" max="300"
+				label="Seconds between job runs"
+				explain="Adds breathing room between queued batches so R2 and local services are not hammered." />
+		</div>
+		<xf:submitrow submit="Queue automated move" rowtype="simple" />
+	</div>
+</xf:form>
+
+<xf:form action="{{ link('vb-r2-shifter/run') }}" class="block">
+	<div class="block-container">
+		<h2 class="block-header">Run one diagnostic batch</h2>
+		<div class="block-body">
+			<xf:inforow>
+				This is only for spot checks. Use automated moves for real migrations.
+			</xf:inforow>
+			<xf:selectrow name="direction" value="to_public"
+				label="Action">
+				<xf:option value="to_public">Move guest-viewable internal images to public CDN</xf:option>
+				<xf:option value="to_internal">Move no-longer-guest-viewable CDN images back internal</xf:option>
+			</xf:selectrow>
+				<xf:selectrow name="content_type" value="post"
+					label="Content type">
+					<xf:option value="post">Forum post image attachments</xf:option>
+					<xf:option value="resource_update">Resource content image attachments</xf:option>
+					<xf:option value="profile_post">Profile post image attachments</xf:option>
+					<xf:option value="xfmg_media">XFMG media images</xf:option>
+				</xf:selectrow>
+			<xf:numberboxrow name="batch_limit" value="25" min="1" max="250"
+				label="Rows to inspect" />
+			<xf:checkboxrow>
+				<xf:option name="dry_run" value="1" checked="{{ true }}"
+					label="Dry run only"
+					hint="Recommended before each real diagnostic batch." />
+			</xf:checkboxrow>
+		</div>
+		<xf:submitrow submit="Run diagnostic batch" rowtype="simple" />
+	</div>
+</xf:form>
+
+<xf:if is="$result && $result.items">
+	<div class="block">
+		<div class="block-container">
+			<h2 class="block-header">Batch details</h2>
+			<div class="block-body">
+				<xf:foreach loop="$result.items" value="$item">
+					<div class="block-row">
+						<strong>#{{ number($item.data_id) }}</strong>
+						{$item.filename}
+						<br />
+						<small>
+							{$item.status}: {$item.message}
+							<xf:if is="$item.target_url">
+								<br /><a href="{$item.target_url}" target="_blank" rel="noopener">{$item.target_url}</a>
+							</xf:if>
+						</small>
+					</div>
+				</xf:foreach>
+			</div>
+		</div>
+	</div>
+</xf:if>]]></template>
+</templates>

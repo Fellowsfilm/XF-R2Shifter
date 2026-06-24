@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<routes>
+  <route route_type="admin" route_prefix="vb-r2-shifter" controller="VersoBit\R2Shifter:Convert" context="vbR2Shifter"/>
+</routes>

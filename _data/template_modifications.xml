@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<template_modifications>
+  <modification type="public" template="bb_code_tag_attach" modification_key="vb_r2shifter_attach_direct_url" description="Use attachment direct_url for rendered image attachments" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[{{ link('full:attachments', $attachment, {'hash': $attachment.temp_hash}) }}]]></find>
+    <replace><![CDATA[{$attachment.direct_url}]]></replace>
+  </modification>
+  <modification type="public" template="xfmg_media_view_macros" modification_key="vb_r2shifter_xfmg_full_image_url" description="Use public CDN URL for shifted XFMG full images" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[{{ link('media/full', $mediaItem, {'d': $mediaItem.last_edit_date ?: null}) }}]]></find>
+    <replace><![CDATA[{{ $mediaItem.getR2ShifterPublicUrl() ?: link('media/full', $mediaItem, {'d': $mediaItem.last_edit_date ?: null}) }}]]></replace>
+  </modification>
+</template_modifications>

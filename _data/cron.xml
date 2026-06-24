@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cron>
+  <entry entry_id="vbR2RestorePrivate" cron_class="VersoBit\R2Shifter\Cron\Reconcile" cron_method="restorePrivatePublicAssets" active="1"><![CDATA[{"day_type":"dom","dom":[-1],"hours":[-1],"minutes":[17]}]]></entry>
+  <entry entry_id="vbR2PublishPublic" cron_class="VersoBit\R2Shifter\Cron\Reconcile" cron_method="publishGuestVisibleAssets" active="0"><![CDATA[{"day_type":"dom","dom":[-1],"hours":[-1],"minutes":[47]}]]></entry>
+  <entry entry_id="vbR2IntegrityCheck" cron_class="VersoBit\R2Shifter\Cron\Reconcile" cron_method="enqueueIntegrityCheck" active="0"><![CDATA[{"day_type":"dom","dom":[1,15],"hours":[3],"minutes":[33]}]]></entry>
+</cron>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<class_extensions>
+  <extension from_class="XF\Attachment\Post" to_class="VersoBit\R2Shifter\XF\Attachment\Post" execute_order="10" active="1"/>
+  <extension from_class="XF\Attachment\ProfilePost" to_class="VersoBit\R2Shifter\XF\Attachment\ProfilePost" execute_order="10" active="1"/>
+  <extension from_class="XF\Attachment\ProfilePostComment" to_class="VersoBit\R2Shifter\XF\Attachment\ProfilePostComment" execute_order="10" active="1"/>
+  <extension from_class="XF\Entity\AttachmentData" to_class="VersoBit\R2Shifter\XF\Entity\AttachmentData" execute_order="10" active="1"/>
+  <extension from_class="XF\Pub\Controller\Attachment" to_class="VersoBit\R2Shifter\XF\Pub\Controller\Attachment" execute_order="12000" active="1"/>
+  <extension from_class="XF\Pub\View\Attachment\View" to_class="VersoBit\R2Shifter\XF\Pub\View\Attachment\View" execute_order="12000" active="1"/>
+  <extension from_class="XFRM\Attachment\ResourceUpdate" to_class="VersoBit\R2Shifter\XFRM\Attachment\ResourceUpdate" execute_order="10" active="1"/>
+  <extension from_class="XFMG\Attachment\Media" to_class="VersoBit\R2Shifter\XFMG\Attachment\Media" execute_order="10" active="1"/>
+  <extension from_class="XFMG\Entity\MediaItem" to_class="VersoBit\R2Shifter\XFMG\Entity\MediaItem" execute_order="10" active="1"/>
+</class_extensions>

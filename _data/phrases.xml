@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<phrases>
+  <phrase title="admin_navigation.vbR2Shifter" version_id="1000900" version_string="1.0.9"><![CDATA[R2 Shifter]]></phrase>
+  <phrase title="cron_entry.vbR2IntegrityCheck" version_id="1000900" version_string="1.0.9"><![CDATA[R2 Shifter: check public CDN asset integrity]]></phrase>
+  <phrase title="cron_entry.vbR2PublishPublic" version_id="1000900" version_string="1.0.9"><![CDATA[R2 Shifter: publish guest-visible assets]]></phrase>
+  <phrase title="cron_entry.vbR2RestorePrivate" version_id="1000900" version_string="1.0.9"><![CDATA[R2 Shifter: restore private CDN assets]]></phrase>
+</phrases>

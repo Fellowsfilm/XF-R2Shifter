@@ -1,0 +1,31 @@
+{
+    "legacy_addon_id": "",
+    "title": "[VersoBit] R2 Shifter",
+    "description": "Shifts eligible public image attachments, resource content images, profile post images, and media images to CDN-backed R2 object paths.",
+    "version_id": 1000900,
+    "version_string": "1.0.9",
+    "dev": "VersoBit",
+    "dev_url": "https://versobit.com",
+    "faq_url": "",
+    "support_url": "",
+    "extra_urls": [],
+    "require": {
+        "XF": [
+            2020000,
+            "XenForo 2.2.0+"
+        ],
+        "php": [
+            "8.1.0",
+            "PHP 8.1.0+"
+        ],
+        "XFMG": [
+            2020000,
+            "XenForo Media Gallery 2.2.0+"
+        ],
+        "XFRM": [
+            2020000,
+            "XenForo Resource Manager 2.2.0+"
+        ]
+    },
+    "icon": "fa-cloud-upload-alt"
+}
