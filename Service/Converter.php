@@ -262,10 +262,10 @@ class Converter extends AbstractService
 
     protected function getCandidateDataIds(string $contentType, int $limit): array
     {
-        return $this->getCandidateDataIdsAfter($contentType, 0, $limit);
+        return $this->getCandidateDataIdsAfter($contentType, 0, $limit, true);
     }
 
-    protected function getCandidateDataIdsAfter(string $contentType, int $afterDataId, int $limit): array
+    protected function getCandidateDataIdsAfter(string $contentType, int $afterDataId, int $limit, bool $newestFirst = false): array
     {
         $allowedContentTypesSql = $this->getAllowedContentTypesSql($contentType);
         $primaryContentTypesSql = $this->getPrimaryContentTypesSql($contentType);
@@ -291,7 +291,7 @@ class Converter extends AbstractService
                             ELSE 0
                         END
                     ) = 0
-                ORDER BY ad.data_id
+                ORDER BY ad.data_id ' . ($newestFirst ? 'DESC' : 'ASC') . '
                 LIMIT ' . (int)$limit,
             $afterDataId
         );

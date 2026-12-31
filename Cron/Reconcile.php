@@ -8,7 +8,7 @@ class Reconcile
 	{
 		$converter = \XF::app()->service('VersoBit\R2Shifter:Converter');
 
-		foreach (['post', 'xfmg_media'] AS $contentType)
+		foreach (['post', 'xfmg_media', 'resource_update', 'profile_post'] AS $contentType)
 		{
 			$converter->restorePrivateBatch($contentType, 25, false);
 		}
@@ -18,7 +18,7 @@ class Reconcile
 	{
 		$converter = \XF::app()->service('VersoBit\R2Shifter:Converter');
 
-		foreach (['post', 'xfmg_media'] AS $contentType)
+		foreach (['post', 'xfmg_media', 'resource_update', 'profile_post'] AS $contentType)
 		{
 			$converter->convertBatch($contentType, 10, false);
 		}
